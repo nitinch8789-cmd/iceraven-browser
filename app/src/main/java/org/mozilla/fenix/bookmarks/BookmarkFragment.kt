@@ -95,7 +95,7 @@ class BookmarkFragment : Fragment(), SystemInsetsPaddedFragment {
             val store by
                 fragmentStore(
                     BookmarksState.default.copy(
-                        showBookmarksImport = requireComponents.settings.importBookmarksFeatureFlagEnabled,
+                        showBookmarksImport = true,
                         sortOrder =
                             BookmarksListSortOrder.fromString(
                                 value = requireComponents.settings.bookmarkListSortOrder,
