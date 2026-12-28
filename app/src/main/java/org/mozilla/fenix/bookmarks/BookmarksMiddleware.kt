@@ -573,7 +573,9 @@ internal class BookmarksMiddleware(
             .getOrNull()
 
     private fun Store<BookmarksState, BookmarksAction>.tryDispatchLoadFor(guid: String) = lifecycleScope.launch {
-        bookmarksStorage.getTree(guid).getOrNull()?.let { rootNode ->
+        // Imported HTML bookmarks are stored inside an import destination folder. Load the
+        // complete subtree so nested bookmarks are included when the list is flattened.
+        bookmarksStorage.getTree(guid = guid, recursive = true).getOrNull()?.let { rootNode ->
             ensureActive()
 
             val folder =
