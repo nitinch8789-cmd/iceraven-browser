@@ -72,6 +72,7 @@ import mozilla.components.concept.engine.permission.SitePermissionsStorage
 import mozilla.components.concept.engine.prompt.ShareData
 import mozilla.components.concept.engine.utils.ABOUT_HOME_URL
 import mozilla.components.concept.storage.BookmarksStorage
+import mozilla.components.concept.storage.BookmarkRoot
 import mozilla.components.feature.ipprotection.store.IPProtectionAction
 import mozilla.components.feature.ipprotection.store.IPProtectionStore
 import mozilla.components.feature.ipprotection.store.state.Authorized
@@ -192,6 +193,8 @@ internal sealed class DisplayActions(override val source: Source) : BrowserToolb
     data class EditBookmarkClicked(override val source: Source) : DisplayActions(source)
 
     data class ShareClicked(override val source: Source) : DisplayActions(source)
+
+    data class BookmarksClicked(override val source: Source) : DisplayActions(source)
 
     data class TranslateClicked(override val source: Source) : DisplayActions(source)
 
@@ -663,6 +666,14 @@ class BrowserToolbarMiddleware(
                     }
                 }
 
+                next(action)
+            }
+
+            is BookmarksClicked -> {
+                navController.navigateSafe(
+                    R.id.browserFragment,
+                    NavGraphDirections.actionGlobalBookmarkFragment(currentRoot = BookmarkRoot.Mobile.id),
+                )
                 next(action)
             }
 
@@ -1296,6 +1307,7 @@ class BrowserToolbarMiddleware(
         Bookmark,
         EditBookmark,
         Share,
+        Bookmarks,
         Homepage,
         Summarize,
     }
@@ -1566,6 +1578,13 @@ class BrowserToolbarMiddleware(
                     onClick = ShareClicked(source),
                 )
 
+            ToolbarAction.Bookmarks ->
+                ActionButtonRes(
+                    drawableResId = iconsR.drawable.mozac_ic_bookmark_24,
+                    contentDescription = R.string.home_bookmarks_title,
+                    onClick = BookmarksClicked(source),
+                )
+
             ToolbarAction.Homepage ->
                 ActionButtonRes(
                     drawableResId = iconsR.drawable.mozac_ic_home_24,
@@ -1677,6 +1696,7 @@ class BrowserToolbarMiddleware(
         when (this) {
             ShortcutType.NEW_TAB -> ToolbarAction.NewTab
             ShortcutType.SHARE -> ToolbarAction.Share
+            ShortcutType.BOOKMARKS -> ToolbarAction.Bookmarks
             ShortcutType.BOOKMARK -> getBookmarkAction()
             ShortcutType.TRANSLATE ->
                 when (isTranslationsFeatureAvailable()) {
