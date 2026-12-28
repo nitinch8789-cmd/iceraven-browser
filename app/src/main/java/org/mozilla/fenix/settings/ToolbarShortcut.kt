@@ -27,7 +27,7 @@ enum class ShortcutType(val value: String) {
 
     companion object {
         /** Returns the [ShortcutType] for the given string [value], or null if no matching type is found. */
-        fun fromValue(value: String): ShortcutType? = entries.find { it.value == value } ?: if (value == "share") BOOKMARKS else null
+        fun fromValue(value: String): ShortcutType? = if (value == "share") BOOKMARKS else entries.find { it.value == value }
     }
 }
 
