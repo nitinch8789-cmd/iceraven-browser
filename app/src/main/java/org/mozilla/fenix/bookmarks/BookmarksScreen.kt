@@ -976,6 +976,10 @@ private fun RootBookmarksOverflowMenu(store: BookmarksStore) {
             MenuItem.TextItem(
                 text = Text.Resource(R.string.bookmark_import_menu_button),
                 onClick = { store.dispatch(ImportAction.ImportFileClicked.FromMenu) },
+            ),
+            MenuItem.TextItem(
+                text = Text.Literal("Export bookmarks"),
+                onClick = { store.dispatch(ExportBookmarksClicked) },
             )
         )
 
