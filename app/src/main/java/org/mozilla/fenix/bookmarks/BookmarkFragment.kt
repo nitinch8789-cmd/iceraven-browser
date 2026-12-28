@@ -50,6 +50,14 @@ import org.mozilla.fenix.theme.FirefoxTheme
 @Suppress("TooManyFunctions", "LargeClass")
 class BookmarkFragment : Fragment(), SystemInsetsPaddedFragment {
 
+    private var pendingBookmarkExport: String? = null
+    private val exportBookmarksLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("text/html")) { uri ->
+        if (uri != null) runCatching {
+            requireContext().contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(pendingBookmarkExport.orEmpty()) }
+        }
+        pendingBookmarkExport = null
+    }
+
     private val verificationResultLauncher = registerForVerification()
     private var qrScanFenixFeature: ViewBoundFeatureWrapper<QrScanFenixFeature>? =
         ViewBoundFeatureWrapper<QrScanFenixFeature>()
@@ -150,6 +158,10 @@ class BookmarkFragment : Fragment(), SystemInsetsPaddedFragment {
                                                 childFragmentManager,
                                                 ImportBookmarksDialogFragment.TAG,
                                             )
+                                    },
+                                    exportBookmarks = { html ->
+                                        pendingBookmarkExport = html
+                                        exportBookmarksLauncher.launch("pixel-browser-bookmarks.html")
                                     },
                                     shareBookmarks = { bookmarks ->
                                         val shareItems =
