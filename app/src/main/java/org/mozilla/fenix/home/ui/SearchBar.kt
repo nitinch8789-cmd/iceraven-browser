@@ -5,12 +5,14 @@
 package org.mozilla.fenix.home.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -29,11 +32,11 @@ import org.mozilla.fenix.R
 import org.mozilla.fenix.theme.FirefoxTheme
 
 private val searchBarShape: Shape
-    @Composable get() = MaterialTheme.shapes.extraLarge
+    @Composable get() = RoundedCornerShape(26.dp)
 private val IconBoxSize = 48.dp
 
 /**
- * Search bar.
+ * Pixel Browser's frosted-glass homepage search surface.
  *
  * @param modifier [Modifier] for the content.
  * @param onClick Invoked when the user clicks on the search bar text.
@@ -48,7 +51,12 @@ internal fun SearchBar(
             modifier
                 .width(FirefoxTheme.layout.size.containerMaxWidth)
                 .clip(shape = searchBarShape)
-                .background(color = MaterialTheme.colorScheme.surfaceBright)
+                .background(color = Color(0xD91B2435))
+                .border(
+                    width = 1.dp,
+                    color = Color(0x667FBAFF),
+                    shape = searchBarShape,
+                )
                 .clickable { onClick() }
                 .padding(all = FirefoxTheme.layout.space.static50),
         verticalAlignment = Alignment.CenterVertically,
@@ -59,19 +67,30 @@ internal fun SearchBar(
         ) {
             Icon(
                 painter = painterResource(id = iconsR.drawable.mozac_ic_search_24),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = Color(0xFF8CCBFF),
                 contentDescription = null,
             )
         }
 
         Text(
             text = stringResource(R.string.search_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Color(0xFFDCE8F7),
             modifier = Modifier.padding(horizontal = FirefoxTheme.layout.space.static50).weight(1f),
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
             style = FirefoxTheme.typography.body1,
         )
+
+        Box(
+            modifier = Modifier.padding(end = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "⌘",
+                color = Color(0xFF9C8BFF),
+                style = FirefoxTheme.typography.body2,
+            )
+        }
     }
 }
 
