@@ -103,6 +103,11 @@ internal class BookmarksMiddleware(
         }
 
         when (action) {
+            ExportBookmarksClicked -> lifecycleScope.launch {
+                bookmarksStorage.getTree(guid = BookmarkRoot.Mobile.id, recursive = true).getOrNull()?.let {
+                    exportBookmarks(it.toNetscapeBookmarkHtml())
+                }
+            }
             is ViewAppeared -> {
                 if (action.bookmarkToLoad == null) {
                     store.tryDispatchLoadFor(BookmarkRoot.Mobile.id)
