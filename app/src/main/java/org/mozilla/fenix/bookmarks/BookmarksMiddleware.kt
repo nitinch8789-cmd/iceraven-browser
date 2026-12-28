@@ -179,11 +179,6 @@ internal class BookmarksMiddleware(
                 store.tryDispatchReceivedRecursiveCountUpdate()
             }
             AddFolderClicked -> getNavController().navigate(BookmarksDestinations.ADD_FOLDER)
-            ExportBookmarksClicked -> lifecycleScope.launch {
-                bookmarksStorage.getTree(guid = BookmarkRoot.Mobile.id, recursive = true).getOrNull()?.let {
-                    exportBookmarks(it.toNetscapeBookmarkHtml())
-                }
-            }
             CloseClicked -> exitBookmarks()
             SignIntoSyncClicked -> navigateToSignIntoSync()
             is EditBookmarkClicked -> getNavController().navigate(BookmarksDestinations.EDIT_BOOKMARK)
