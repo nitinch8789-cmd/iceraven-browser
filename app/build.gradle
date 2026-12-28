@@ -283,10 +283,9 @@ android {
             if (project.hasProperty("benchmarkTest")) {
                 include "arm64-v8a"
             } else {
-                include "armeabi-v7a", "arm64-v8a", "x86_64"
-                if (gradle.mozconfig.substs.MOZILLA_OFFICIAL || System.getenv("MOZ_BUILD_CONFIG_LINT") == "1") {
-                    universalApk true
-                }
+                // Pixel 8 uses 64-bit ARM. Build one device-specific APK only.
+                include "arm64-v8a"
+                universalApk false
             }
         }
     }
