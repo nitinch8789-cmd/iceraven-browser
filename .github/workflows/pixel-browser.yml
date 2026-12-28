@@ -1,0 +1,55 @@
+name: Pixel Browser Android Build
+
+on:
+  push:
+    branches:
+      - pixel-browser
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Pixel Browser APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          submodules: 'true'
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - name: Install Android SDK components
+        run: ./automation/iceraven/install-sdk.sh
+
+      - name: Prepare Android components
+        run: |
+          ./automation/iceraven/patch_android_components.sh
+          ./automation/iceraven/setup_venv.sh
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build Pixel Browser
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-XX:MaxMetaspaceSize=4g -Xms1g -Xmx7g -XX:+HeapDumpOnOutOfMemoryError"
+        run: |
+          ./gradlew app:assembleForkRelease -PversionName=PixelBrowser-0.1.0 --stacktrace --no-daemon
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Pixel-Browser-0.1.0-APK
+          path: |
+            gradle/build/app/outputs/apk/forkRelease/*.apk
+            app/build/outputs/apk/forkRelease/*.apk
+          if-no-files-found: error
+          retention-days: 14
