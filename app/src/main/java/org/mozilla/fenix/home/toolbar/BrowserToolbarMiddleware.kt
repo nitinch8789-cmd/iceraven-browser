@@ -831,6 +831,7 @@ class BrowserToolbarMiddleware(
         when (this) {
             ShortcutType.NEW_TAB -> HomeToolbarAction.NewTab
             ShortcutType.SHARE -> HomeToolbarAction.FakeShare
+            ShortcutType.BOOKMARKS -> HomeToolbarAction.FakeBookmark
             ShortcutType.BOOKMARK -> HomeToolbarAction.FakeBookmark
             ShortcutType.TRANSLATE ->
                 when (isTranslationsFeatureAvailable()) {
