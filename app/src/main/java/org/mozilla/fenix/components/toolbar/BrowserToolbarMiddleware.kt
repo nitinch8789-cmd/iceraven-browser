@@ -942,12 +942,20 @@ class BrowserToolbarMiddleware(
         val isWideWindow = isWideScreen()
         val isTallWindow = isTallScreen()
         val shouldUseExpandedToolbar = settings.shouldUseExpandedToolbar
+        val selectedExpandedShortcut = ShortcutType.fromValue(settings.toolbarExpandedShortcutKey)
+        // "Bookmarks" customizes the share slot in the expanded toolbar, not the primary shortcut slot.
         val primarySlotAction =
-            ShortcutType.fromValue(settings.toolbarExpandedShortcutKey)?.toToolbarAction(false) ?: getBookmarkAction()
+            if (selectedExpandedShortcut == ShortcutType.BOOKMARKS) {
+                getBookmarkAction()
+            } else {
+                selectedExpandedShortcut?.toToolbarAction(false) ?: getBookmarkAction()
+            }
+        val shareSlotAction =
+            if (selectedExpandedShortcut == ShortcutType.BOOKMARKS) ToolbarAction.Bookmarks else ToolbarAction.Share
 
         return listOf(
                 ToolbarActionConfig(primarySlotAction) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
-                ToolbarActionConfig(ToolbarAction.Share) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
+                ToolbarActionConfig(shareSlotAction) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
                 ToolbarActionConfig(ToolbarAction.NewTab) { shouldUseExpandedToolbar && isTallWindow && !isWideWindow },
                 ToolbarActionConfig(ToolbarAction.TabCounter) {
                     shouldUseExpandedToolbar && isTallWindow && !isWideWindow
