@@ -874,19 +874,6 @@ private fun BookmarksListTopBarActionsNoSelection(
         )
     }
 
-    if (!isCurrentFolderDesktopRoot) {
-        IconButton(
-            onClick = { store.dispatch(AddFolderClicked) },
-            contentDescription = stringResource(R.string.bookmark_add_new_folder_button_content_description),
-        ) {
-            Icon(
-                painter = painterResource(iconsR.drawable.mozac_ic_folder_add_24),
-                contentDescription = null,
-                tint = iconColor,
-            )
-        }
-    }
-
     if (!isCurrentFolderMobileRoot) {
         IconButton(
             onClick = { store.dispatch(CloseClicked) },
