@@ -586,30 +586,25 @@ internal class BookmarksMiddleware(
             val items =
                 when (guid) {
                     BookmarkRoot.Root.id -> {
-                        rootNode
-                            .copy(
-                                children =
-                                    rootNode.children
-                                        ?.filterNot { it.guid == BookmarkRoot.Mobile.id }
-                                        ?.map { it.copy(title = resolveFolderTitle(it)) }
-                            )
-                            .childItems()
+                        rootNode.copy(
+                            children = rootNode.children
+                                ?.filterNot { it.guid == BookmarkRoot.Mobile.id }
+                                ?.map { it.copy(title = resolveFolderTitle(it)) }
+                        ).flattenedBookmarkItems()
                     }
                     BookmarkRoot.Mobile.id -> {
                         if (bookmarksStorage.hasDesktopBookmarks()) {
-                            val desktopNode =
-                                bookmarksStorage.getTree(BookmarkRoot.Root.id).getOrNull()?.let {
-                                    it.copy(title = resolveFolderTitle(it))
-                                }
-
-                            val mobileRoot =
-                                rootNode.copy(children = listOfNotNull(desktopNode) + rootNode.children.orEmpty())
-                            mobileRoot.childItems()
+                            val desktopNode = bookmarksStorage.getTree(BookmarkRoot.Root.id).getOrNull()?.let {
+                                it.copy(title = resolveFolderTitle(it))
+                            }
+                            rootNode.copy(
+                                children = listOfNotNull(desktopNode) + rootNode.children.orEmpty()
+                            ).flattenedBookmarkItems()
                         } else {
-                            rootNode.childItems()
+                            rootNode.flattenedBookmarkItems()
                         }
                     }
-                    else -> rootNode.childItems()
+                    else -> rootNode.flattenedBookmarkItems()
                 }
 
             dispatch(
@@ -628,10 +623,23 @@ internal class BookmarksMiddleware(
         }
     }
 
-    private suspend fun BookmarkNode.childItems(): List<BookmarkItem> =
-        this.children?.mapNotNull { node ->
-            Result.runCatching { node.toBookmarkItem() }.getOrNull()
-        } ?: listOf()
+    /**
+     * Displays every bookmark in one flat list. Folder nodes are traversed but never exposed in the UI.
+     * The underlying bookmark records are left intact so existing saved links are not deleted.
+     */
+    private suspend fun BookmarkNode.flattenedBookmarkItems(): List<BookmarkItem> =
+        buildList {
+            children.orEmpty().forEach { node ->
+                when (node.type) {
+                    BookmarkNodeType.ITEM -> {
+                        Result.runCatching { node.toBookmarkItem() }.getOrNull()?.let(::add)
+                    }
+                    BookmarkNodeType.FOLDER -> addAll(node.flattenedBookmarkItems())
+                    BookmarkNodeType.SEPARATOR -> Unit
+                }
+            }
+        }
+
 
     private suspend fun BookmarkNode.toBookmarkItem(): BookmarkItem? =
         when (this.type) {
