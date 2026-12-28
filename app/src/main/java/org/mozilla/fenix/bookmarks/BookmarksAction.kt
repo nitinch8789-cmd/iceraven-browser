@@ -227,6 +227,8 @@ internal sealed class SnackbarAction : BookmarksAction {
 
 internal data object RootOverflowMenuClicked : BookmarksAction
 
+internal data object ExportBookmarksClicked : BookmarksAction
+
 internal data object RootOverflowMenuDismissed : BookmarksAction
 
 internal sealed class ImportAction : BookmarksAction {
