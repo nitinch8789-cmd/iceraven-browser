@@ -2047,6 +2047,8 @@
     <string name="bookmark_sort_menu_z_to_a">Sort by Z to A</string>
     <!-- Label for button to import bookmarks from file. -->
     <string name="bookmark_import_menu_button">Import from file</string>
+    <!-- Label for button to export bookmarks to an HTML file. -->
+    <string name="bookmark_export_menu_button">Export bookmarks</string>
     <!-- Snackbar message shown when a bookmark import attempt fails. -->
     <string name="bookmark_import_failure_snackbar">Couldn’t import bookmarks. Try again.</string>
     <!-- Default name for the folder created when importing bookmarks from a file. -->
