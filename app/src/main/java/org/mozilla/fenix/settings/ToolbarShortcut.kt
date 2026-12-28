@@ -17,6 +17,7 @@ import org.mozilla.fenix.R
 enum class ShortcutType(val value: String) {
     NEW_TAB("new_tab"),
     SHARE("share"),
+    BOOKMARKS("bookmarks"),
     BOOKMARK("bookmark"),
     TRANSLATE("translate"),
     HOMEPAGE("homepage"),
@@ -26,7 +27,7 @@ enum class ShortcutType(val value: String) {
 
     companion object {
         /** Returns the [ShortcutType] for the given string [value], or null if no matching type is found. */
-        fun fromValue(value: String): ShortcutType? = entries.find { it.value == value }
+        fun fromValue(value: String): ShortcutType? = entries.find { it.value == value } ?: if (value == "share") BOOKMARKS else null
     }
 }
 
@@ -52,9 +53,9 @@ internal val allShortcutOptions: List<ShortcutOption> =
             setOf(ShortcutAvailability.SIMPLE),
         ),
         ShortcutOption(
-            ShortcutType.SHARE,
-            iconsR.drawable.mozac_ic_share_android_24,
-            R.string.toolbar_customize_shortcut_share,
+            ShortcutType.BOOKMARKS,
+            iconsR.drawable.mozac_ic_bookmark_24,
+            R.string.home_bookmarks_title,
             setOf(ShortcutAvailability.SIMPLE, ShortcutAvailability.TAB_STRIP),
         ),
         ShortcutOption(
