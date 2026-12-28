@@ -598,6 +598,7 @@ constructor(
         when (this) {
             ShortcutType.NEW_TAB -> ToolbarAction.NewTab
             ShortcutType.SHARE -> ToolbarAction.Share
+            ShortcutType.BOOKMARKS -> ToolbarAction.Bookmarks
             ShortcutType.BOOKMARK -> getBookmarkAction(tab)
             ShortcutType.TRANSLATE ->
                 when (isTranslationsFeatureAvailable()) {
