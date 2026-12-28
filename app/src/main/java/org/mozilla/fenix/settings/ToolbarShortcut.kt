@@ -56,7 +56,7 @@ internal val allShortcutOptions: List<ShortcutOption> =
             ShortcutType.BOOKMARKS,
             iconsR.drawable.mozac_ic_bookmark_24,
             R.string.home_bookmarks_title,
-            setOf(ShortcutAvailability.SIMPLE, ShortcutAvailability.TAB_STRIP),
+            setOf(ShortcutAvailability.SIMPLE, ShortcutAvailability.EXPANDED, ShortcutAvailability.TAB_STRIP),
         ),
         ShortcutOption(
             ShortcutType.BOOKMARK,
