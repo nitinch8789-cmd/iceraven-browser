@@ -72,6 +72,7 @@ internal class BookmarksMiddleware(
     private val navigateToSignIntoSync: () -> Unit,
     private val navigateToImportDialog: () -> Unit,
     private val shareBookmarks: (List<BookmarkItem.Bookmark>) -> Unit = {},
+    private val exportBookmarks: (String) -> Unit = {},
     private val showTabsTray: (isPrivateMode: Boolean) -> Unit,
     private val resolveFolderTitle: (BookmarkNode) -> String,
     private val getBrowsingMode: () -> BrowsingMode,
@@ -173,6 +174,11 @@ internal class BookmarksMiddleware(
                 store.tryDispatchReceivedRecursiveCountUpdate()
             }
             AddFolderClicked -> getNavController().navigate(BookmarksDestinations.ADD_FOLDER)
+            ExportBookmarksClicked -> lifecycleScope.launch {
+                bookmarksStorage.getTree(guid = BookmarkRoot.Mobile.id, recursive = true).getOrNull()?.let {
+                    exportBookmarks(it.toNetscapeBookmarkHtml())
+                }
+            }
             CloseClicked -> exitBookmarks()
             SignIntoSyncClicked -> navigateToSignIntoSync()
             is EditBookmarkClicked -> getNavController().navigate(BookmarksDestinations.EDIT_BOOKMARK)
@@ -879,3 +885,16 @@ private fun BookmarksState.createBookmarkInfo() =
             }
         else -> null
     }
+
+
+private fun BookmarkNode.toNetscapeBookmarkHtml(): String {
+    fun escapeHtml(value: String): String = value.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+    fun render(node: BookmarkNode): String = node.children.orEmpty().joinToString("\n") { child ->
+        when (child.type) {
+            BookmarkNodeType.ITEM -> "<DT><A HREF=\"" + escapeHtml(child.url.orEmpty()) + "\">" + escapeHtml(child.title ?: child.url.orEmpty()) + "</A>"
+            BookmarkNodeType.FOLDER -> "<DT><H3>" + escapeHtml(child.title.orEmpty()) + "</H3>\n<DL><p>\n" + render(child) + "\n</DL><p>"
+            BookmarkNodeType.SEPARATOR -> ""
+        }
+    }
+    return "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=UTF-8\">\n<TITLE>Pixel Browser Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n" + render(this) + "\n</DL><p>\n"
+}
