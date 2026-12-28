@@ -97,6 +97,7 @@ constructor(
         TabCounter,
         SiteInfo,
         Bookmark,
+        Bookmarks,
         EditBookmark,
         Share,
         Translate,
@@ -205,6 +206,13 @@ constructor(
                 ActionButtonRes(
                     drawableResId = iconsR.drawable.mozac_ic_share_android_24,
                     contentDescription = R.string.browser_menu_share,
+                    onClick = object : BrowserToolbarEvent {},
+                )
+
+            ToolbarAction.Bookmarks ->
+                ActionButtonRes(
+                    drawableResId = iconsR.drawable.mozac_ic_bookmark_24,
+                    contentDescription = R.string.home_bookmarks_title,
                     onClick = object : BrowserToolbarEvent {},
                 )
 
